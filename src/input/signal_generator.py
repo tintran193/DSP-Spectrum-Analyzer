@@ -40,13 +40,24 @@ def _sample_index(fs, duration) -> tuple[np.ndarray, float]:
     return np.arange(n_samples, dtype=np.float64), fs
 
 
-def _check_frequency(frequency, fs: float) -> float:
-    f = _as_finite_float(frequency, "frequency")
-    if not (0.0 < f < fs / 2.0):
-        raise ValueError(
-            f"frequency phải thoả 0 < f < fs/2 = {fs / 2.0} Hz (Nyquist), nhận được: {f} Hz"
-        )
-    return f
+def _check_frequency(frequency: float, fs: float) -> float:
+    """
+    Validate frequency and sampling frequency.
+
+    Allow frequency >= fs/2 so that aliasing can be demonstrated.
+    """
+    frequency = float(frequency)
+    fs = float(fs)
+
+    if not np.isfinite(fs) or fs <= 0:
+        raise ValueError("Sampling frequency must be positive.")
+
+    if not np.isfinite(frequency) or frequency <= 0:
+        raise ValueError("Frequency must be positive and finite.")
+
+    # Do not reject frequencies at or above Nyquist.
+    # The sampled signal will exhibit aliasing.
+    return frequency
 
 
 def generate_sine(

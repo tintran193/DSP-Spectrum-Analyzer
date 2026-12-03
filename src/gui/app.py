@@ -455,7 +455,40 @@ class SpectrumAnalyzerGUI:
             raise ValueError(
                 "Invalid number format."
             )
+    @staticmethod
+    def alias_frequency(frequency, fs):
+        return abs((frequency + fs / 2) % fs - fs / 2)
 
+
+    def warn_aliasing(self, frequencies, fs):
+        nyquist = fs / 2
+
+        aliased = [
+            f for f in frequencies
+            if f >= nyquist
+        ]
+
+        if not aliased:
+            return
+
+        details = "\n".join(
+            f"{f:.2f} Hz -> "
+            f"{self.alias_frequency(f, fs):.2f} Hz"
+            for f in aliased
+        )
+
+        messagebox.showwarning(
+            "Aliasing Warning",
+            (
+                f"Nyquist Frequency: {nyquist:.2f} Hz\n\n"
+                f"Input frequencies above Nyquist:\n"
+                f"{details}\n\n"
+                "Aliasing will occur. The FFT will analyze "
+                "the sampled signal, not recover the original "
+                "frequencies."
+            )
+        )
+    
     # =========================================
     # Get input signal
     # =========================================
@@ -516,17 +549,14 @@ class SpectrumAnalyzerGUI:
 
             phase = float(
                 self.phase_var.get()
-            )
-
-            if not 0 < frequency < fs / 2:
-                raise ValueError(
-                    "Frequency must be between 0 and Nyquist."
-                )
+            ) 
 
             if amplitude < 0:
                 raise ValueError(
                     "Amplitude must be non-negative."
                 )
+
+            self.warn_aliasing([frequency], fs)
 
             return generate_sine(
                 frequency=frequency,
@@ -561,18 +591,12 @@ class SpectrumAnalyzerGUI:
                     "must have the same number of elements."
                 )
 
-            if any(
-                f <= 0 or f >= fs / 2
-                for f in frequencies
-            ):
-                raise ValueError(
-                    "All frequencies must be below Nyquist."
-                )
-
             if any(a < 0 for a in amplitudes):
                 raise ValueError(
                     "Amplitudes must be non-negative."
                 )
+
+            self.warn_aliasing([frequency], fs)
 
             return generate_multi_sine(
                 frequencies=frequencies,
@@ -593,15 +617,12 @@ class SpectrumAnalyzerGUI:
                 self.amplitude_var.get()
             )
 
-            if not 0 < frequency < fs / 2:
-                raise ValueError(
-                    "Frequency must be between 0 and Nyquist."
-                )
-
             if amplitude < 0:
                 raise ValueError(
                     "Amplitude must be non-negative."
                 )
+
+            self.warn_aliasing([frequency], fs)
 
             return generate_square(
                 frequency=frequency,

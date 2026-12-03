@@ -1,6 +1,5 @@
 import numpy as np
-
-
+   
 def frequency_axis(fs: float, N: int) -> np.ndarray:
     """
     Generate a one-sided frequency axis.

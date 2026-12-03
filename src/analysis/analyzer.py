@@ -172,7 +172,7 @@ class SpectrumAnalyzer:
         )
 
         # Correct amplitude attenuation caused by windowing
-        magnitude = magnitude / cg
+        magnitude = magnitude / cg  
 
         # ---------------------------------------
         # Step 8: Convert to dB
